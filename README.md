@@ -12,43 +12,47 @@
 - Пароли пользователей безопасно хранятся с солью и SHA-256.
 
 ## Структура проекта
+```text
 finalproject_pahmutov_dmitry_M25_555/
-├─ main.py # Точка входа CLI
-├─ Makefile # Команды установки, запуска и линтинга
-├─ README.md # Документация проекта
-├─ pyproject.toml # Конфигурация Poetry
-├─ dist/ # Сборка пакета
-├─ logs/ # Логи приложения
-│ └─ actions.log
-├─ valutatrade_hub/
-│ ├─ init.py
-│ ├─ cli/ # Команды и интерфейс CLI
-│ │ ├─ init.py
-│ │ └─ interface.py
-│ ├─ core/ # Модели, usecases, утилиты
-│ │ ├─ init.py
-│ │ ├─ currencies.py
-│ │ ├─ exceptions.py
-│ │ ├─ models.py
-│ │ ├─ usecases.py
-│ │ └─ utils.py
-│ ├─ decorators.py
-│ ├─ infra/ # Настройки и база данных
-│ │ ├─ init.py
-│ │ ├─ database.py
-│ │ └─ settings.py
-│ ├─ logging_config.py
-│ └─ parser_service/ # Parser Service для обновления курсов
-│ ├─ init.py
-│ ├─ api_clients.py # API-клиенты
-│ ├─ config.py # Настройки Parser Service
-│ ├─ scheduler.py # Планировщик обновлений
-│ ├─ storage.py # Хранение и кэш курсов
-│ └─ updater.py # Логика обновления курсов
-└─ data/
-├─ users.json # Пользователи
-├─ portfolios.json # Портфели пользователей
-└─ rates.json # Кэш курсов валют
+│  
+├── data/
+│    ├── users.json          
+│    ├── portfolios.json       
+│    ├── rates.json               # локальный кэш для Core Service
+│    └── exchange_rates.json      # хранилище Parser Service (исторические данные).json            
+├── valutatrade_hub/
+│    ├── __init__.py
+│    ├── logging_config.py         
+│    ├── decorators.py            
+│    ├── core/
+│    │    ├── __init__.py
+│    │    ├── currencies.py         
+│    │    ├── exceptions.py         
+│    │    ├── models.py           
+│    │    ├── usecases.py          
+│    │    └── utils.py             
+│    ├── infra/
+│    │    ├─ __init__.py
+│    │    ├── settings.py           
+│    │    └── database.py          
+│    ├── parser_service/
+│    │    ├── __init__.py
+│    │    ├── config.py             # конфигурация API и параметров обновления
+│    │    ├── api_clients.py        # работа с внешними API
+│    │    ├── updater.py            # основной модуль обновления курсов
+│    │    ├── storage.py            # операции чтения/записи exchange_rates.json
+│    │    └── scheduler.py          # планировщик периодического обновления
+│    └── cli/
+│         ├─ __init__.py
+│         └─ interface.py     
+│
+├── main.py
+├── Makefile
+├── poetry.lock
+├── pyproject.toml
+├── README.md
+└── .gitignore               
+```
 
 ## Установка
 ```bush
@@ -102,8 +106,13 @@ Rates from cache (updated at 2026-01-12T12:57:03.333902Z):
 
 Parser Service автоматически обновляет курсы через API (CoinGecko, ExchangeRate-API)
 
-Для работы сервиса нужен API-ключ:
+Чтобы включить Parser Service, необходимо установить API-ключ::
 ```bush
 export EXCHANGERATE_API_KEY="ВАШ_КЛЮЧ"
 ```
 ## Демонстрация работы CLI
+
+## Сценарий 1: Полный цикл пользователя
+[![Asciinema demo](https://asciinema.org/a/NbE14M7S82PTGA7O.svg)](https://asciinema.org/a/NbE14M7S82PTGA7O)
+
+## Сценарий 2: Обновление и просмотр курсов

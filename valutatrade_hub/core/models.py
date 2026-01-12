@@ -117,7 +117,7 @@ class Portfolio:
     def add_currency(self, currency_code: str) -> Wallet:
         currency_code = currency_code.upper()
         if currency_code in self._wallets:
-            return self._wallets[currency_code]  
+            return self._wallets[currency_code]
         wallet = Wallet(currency_code)
         self._wallets[currency_code] = wallet
         return wallet
