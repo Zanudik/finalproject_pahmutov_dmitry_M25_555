@@ -4,6 +4,15 @@ from pathlib import Path
 
 
 def setup_logging(log_path: str) -> None:
+    """
+    Настройка логирования приложения в файл с ротацией.
+
+    Логи сохраняются в UTF-8 формате, с ротацией по 1 МБ и 3 резервными копиями.
+
+    Args:
+        log_path (str): Путь к файлу лога.
+        Если каталог не существует, создается автоматически.
+    """
     Path(log_path).parent.mkdir(parents=True, exist_ok=True)
 
     handler = RotatingFileHandler(

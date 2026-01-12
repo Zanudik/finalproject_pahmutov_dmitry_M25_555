@@ -12,7 +12,24 @@ from valutatrade_hub.core.utils import (
 
 _current_user: User | None = None
 
+
 def register(username: str, password: str) -> str:
+    """
+    Регистрация нового пользователя.
+
+    Создает пользователя с уникальным ID, хеширует пароль и добавляет запись
+    в файлы users.json и portfolios.json.
+
+    Args:
+        username (str): Имя пользователя (не пустое, уникальное).
+        password (str): Пароль (не короче 4 символов).
+
+    Returns:
+        str: Сообщение об успешной регистрации.
+
+    Raises:
+        ValueError: Если имя пользователя занято или пароль некорректен.
+    """
     users = load_json(USERS_FILE) or []
 
     if any(u["username"] == username for u in users):
@@ -40,6 +57,22 @@ def register(username: str, password: str) -> str:
 
 
 def login(username: str, password: str) -> str:
+    """
+    Вход пользователя в систему.
+
+    Проверяет имя пользователя и пароль. Если все верно, устанавливает
+    глобальный текущий пользователь.
+
+    Args:
+        username (str): Имя пользователя.
+        password (str): Пароль.
+
+    Returns:
+        str: Сообщение об успешном входе.
+
+    Raises:
+        ValueError: Если пользователь не найден или пароль неверный.
+    """
     global _current_user
 
     users = load_json(USERS_FILE) or []
@@ -64,6 +97,19 @@ def login(username: str, password: str) -> str:
 
 
 def show_portfolio(base: str = "USD") -> list[str]:
+    """
+    Отображение портфеля текущего пользователя.
+
+    Args:
+        base (str): Базовая валюта для пересчета стоимости (по умолчанию USD).
+
+    Returns:
+        list[str]: Строки с балансом каждой валюты и общей стоимостью.
+
+    Raises:
+        PermissionError: Если пользователь не вошел в систему.
+        ValueError: Если курс валюты недоступен.
+    """
     if not _current_user:
         raise PermissionError("Сначала выполните login")
 
@@ -92,6 +138,20 @@ def show_portfolio(base: str = "USD") -> list[str]:
 
 
 def buy(currency: str, amount: float) -> str:
+    """
+    Покупка указанной валюты для текущего пользователя.
+
+    Args:
+        currency (str): Код валюты.
+        amount (float): Сумма покупки (должна быть > 0).
+
+    Returns:
+        str: Сообщение о выполненной покупке.
+
+    Raises:
+        PermissionError: Если пользователь не вошел в систему.
+        ValueError: Если amount некорректен.
+    """
     if not _current_user:
         raise PermissionError("Сначала выполните login")
 
@@ -111,6 +171,20 @@ def buy(currency: str, amount: float) -> str:
 
 
 def sell(currency: str, amount: float) -> str:
+    """
+    Продажа указанной валюты из портфеля текущего пользователя.
+
+    Args:
+        currency (str): Код валюты.
+        amount (float): Сумма продажи.
+
+    Returns:
+        str: Сообщение о выполненной продаже.
+
+    Raises:
+        PermissionError: Если пользователь не вошел в систему.
+        ValueError: Если нет кошелька или недостаточно средств.
+    """
     if not _current_user:
         raise PermissionError("Сначала выполните login")
 
@@ -131,6 +205,19 @@ def sell(currency: str, amount: float) -> str:
 
 
 def get_currency_rate(from_currency: str, to_currency: str) -> str:
+    """
+    Получение курса валюты.
+
+    Args:
+        from_currency (str): Исходная валюта.
+        to_currency (str): Валюта, в которую конвертируем.
+
+    Returns:
+        str: Информация о курсе с указанием времени последнего обновления.
+
+    Raises:
+        ValueError: Если курс недоступен.
+    """
     rate_info = get_rate(from_currency, to_currency)
     if not rate_info:
         raise ValueError("Курс недоступен")
@@ -141,4 +228,3 @@ def get_currency_rate(from_currency: str, to_currency: str) -> str:
         f"Курс {from_currency}→{to_currency}: {rate_info['rate']} "
         f"(обновлено: {timestamp})"
     )
-

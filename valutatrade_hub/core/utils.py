@@ -14,7 +14,20 @@ PORTFOLIOS_FILE = DATA_DIR / "portfolios.json"
 RATES_FILE = DATA_DIR / "rates.json"
 EXCHANGE_RATES_FILE = Path("data/exchange_rates.json")
 
+
 def load_json(path: Path):
+    """
+    Загружает JSON из файла.
+
+    Args:
+        path (Path): Путь к файлу JSON.
+
+    Returns:
+        dict | list | None: Данные из JSON файла, None если файл пуст.
+
+    Raises:
+        ValueError: Если файл пуст или содержит некорректный JSON.
+    """
     if not path.exists():
         return None
     try:
@@ -28,17 +41,44 @@ def load_json(path: Path):
 
 
 def save_json(path: Path, data) -> None:
+    """
+    Сохраняет данные в файл в формате JSON.
+
+    Args:
+        path (Path): Путь к файлу.
+        data (any): Данные для записи.
+    """
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
 def get_next_user_id(users: list[dict]) -> int:
+    """
+    Получает следующий уникальный user_id для нового пользователя.
+
+    Args:
+        users (list[dict]): Список существующих пользователей.
+
+    Returns:
+        int: Новый уникальный идентификатор пользователя.
+    """
     if not users:
         return 1
     return max(u["user_id"] for u in users) + 1
 
 
 def get_rate(from_currency: str, to_currency: str) -> dict | None:
+    """
+    Получает курс валюты из локального кеша, если данные актуальны.
+
+    Args:
+        from_currency (str): Исходная валюта.
+        to_currency (str): Валюта для конвертации.
+
+    Returns:
+        dict | None: Информация о курсе (rate, timestamp, source), или None,
+                     если курс устарел (>5 минут) или отсутствует.
+    """
     data = load_json(RATES_FILE)
     if not data:
         return None
@@ -54,17 +94,27 @@ def get_rate(from_currency: str, to_currency: str) -> dict | None:
     if not ts:
         return None
 
-    updated_at = datetime.fromisoformat(
-        ts.replace("Z", "+00:00")
-    )
+    updated_at = datetime.fromisoformat(ts.replace("Z", "+00:00"))
 
     if datetime.now(timezone.utc) - updated_at > timedelta(minutes=5):
         return None
 
     return rate_info
 
+
 @log_action("BUY")
 def buy(user, currency_code: str, amount: float) -> None:
+    """
+    Совершает покупку указанной валюты для пользователя.
+
+    Args:
+        user (User): Текущий пользователь.
+        currency_code (str): Код валюты.
+        amount (float): Сумма покупки (должна быть >0).
+
+    Raises:
+        ValueError: Если сумма <= 0.
+    """
     if amount <= 0:
         raise ValueError("Amount must be positive")
 
@@ -75,6 +125,18 @@ def buy(user, currency_code: str, amount: float) -> None:
 
 @log_action("SELL")
 def sell(user, currency_code: str, amount: float) -> None:
+    """
+    Совершает продажу указанной валюты из портфеля пользователя.
+
+    Args:
+        user (User): Текущий пользователь.
+        currency_code (str): Код валюты.
+        amount (float): Сумма продажи.
+
+    Raises:
+        ValueError: Если сумма <= 0.
+        InsufficientFundsError: Если на кошельке недостаточно средств.
+    """
     if amount <= 0:
         raise ValueError("Amount must be positive")
 

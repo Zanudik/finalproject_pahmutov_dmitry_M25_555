@@ -22,6 +22,16 @@ from valutatrade_hub.parser_service.updater import RatesUpdater
 RATES_FILE = Path("data/rates.json")
 
 def show_rates_cli(args):
+    """
+    Выводит список курсов валют из локального кеша.
+
+    Args:
+        args (List[str]): Список аргументов командной строки.
+            Поддерживаемые опции:
+                --currency <код>  — фильтровать по конкретной валюте.
+                --top <N>        — показать N самых дорогих валют.
+                --base <валюта>  — изменить базовую валюту.
+    """
     currency_filter = None
     top_n = None
     base_currency = None
@@ -75,6 +85,19 @@ def show_rates_cli(args):
 
 
 def main_cli():
+    """
+    Основной цикл CLI для ValutaTrade.
+    Обрабатывает команды пользователя и вызывает соответствующие usecases.
+    Поддерживаемые команды:
+        - register / login
+        - show-portfolio
+        - buy / sell
+        - get-rate
+        - show-rates
+        - update-rates
+        - help
+        - exit / quit
+    """
     print(
         "ValutaTrade CLI. Введите команду или exit. "
         "Используйте help для вывода доступных комманд."
@@ -170,6 +193,12 @@ def main_cli():
 
 
 def handle_error(exc: Exception) -> None:
+    """
+    Универсальная обработка исключений usecases и API.
+
+    Args:
+        exc (Exception): Объект исключения.
+    """
     if isinstance(exc, InsufficientFundsError):
         print(str(exc))
     elif isinstance(exc, CurrencyNotFoundError):
@@ -183,6 +212,15 @@ def handle_error(exc: Exception) -> None:
 logger = logging.getLogger(__name__)
 
 def cmd_update_rates(source: str = "all"):
+    """
+    Запуск обновления курсов валют через Parser Service.
+
+    Args:
+        source (str): Источник данных. Возможные значения:
+            - 'all' — все доступные источники (CoinGecko + ExchangeRate-API)
+            - 'coingecko' — только CoinGecko
+            - 'exchangerate' — только ExchangeRate-API
+    """
     config = ParserConfig()
     storage = RatesStorage(config)
     clients = []

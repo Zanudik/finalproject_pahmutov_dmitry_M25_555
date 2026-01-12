@@ -3,6 +3,20 @@ from functools import wraps
 
 
 def log_action(action: str, verbose: bool = False):
+    """
+    Декоратор для логирования действий функций.
+
+    Логирует результат выполнения функции: успешное выполнение или ошибку.
+    Использует logging.getLogger(__name__) для записи в общий лог приложения.
+
+    Args:
+        action (str): Название действия, которое логируется (например, "BUY", "SELL").
+        verbose (bool): Если True, можно расширить логирование
+        (не используется в текущей версии).
+
+    Returns:
+        decorator: Функция-декоратор.
+    """
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):

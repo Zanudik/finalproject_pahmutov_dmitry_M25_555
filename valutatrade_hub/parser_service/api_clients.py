@@ -10,28 +10,60 @@ from .config import ParserConfig
 
 
 class BaseApiClient(ABC):
+    """
+    Абстрактный базовый класс для всех API-клиентов.
+
+    Определяет контракт для получения курсов валют.
+    Все клиенты должны реализовать метод `fetch_rates`.
+    """
+
     @abstractmethod
     def fetch_rates(self) -> Dict[str, dict]:
         """
-        Возвращает словарь вида:
-        {
-            "BTC_USD": {
-                "rate": 90598,
-                "timestamp": "...",
-                "source": "...",
-                "meta": {...}
-            },
-            ...
-        }
+        Получить актуальные курсы валют.
+
+        Returns:
+            dict: Словарь вида:
+                {
+                    "BTC_USD": {
+                        "rate": 90598,
+                        "timestamp": "2026-01-12T12:00:00Z",
+                        "source": "CoinGecko",
+                        "meta": {...}
+                    },
+                    ...
+                }
+
+        Raises:
+            ApiRequestError: В случае ошибки при обращении к API.
         """
         pass
 
 
 class CoinGeckoClient(BaseApiClient):
+    """
+    API-клиент для CoinGecko.
+
+    Использует CRYPTO_ID_MAP из конфигурации для определения криптовалют.
+    """
+
     def __init__(self, config: ParserConfig):
+        """
+        Args:
+            config (ParserConfig): Конфигурация с параметрами API и валют.
+        """
         self.config = config
 
-    def fetch_rates(self) -> Dict[str, float]:
+    def fetch_rates(self) -> Dict[str, dict]:
+        """
+        Получить актуальные курсы криптовалют с CoinGecko.
+
+        Returns:
+            dict: Словарь с курсами криптовалют в формате BaseApiClient.
+
+        Raises:
+            ApiRequestError: При ошибках HTTP, таймауте или некорректном JSON.
+        """
         ids = ",".join(self.config.CRYPTO_ID_MAP.values())
         params = {"ids": ids, "vs_currencies": self.config.BASE_CURRENCY.lower()}
         url = self.config.COINGECKO_URL
@@ -39,7 +71,6 @@ class CoinGeckoClient(BaseApiClient):
         try:
             resp = requests.get(url, params=params, timeout=self.config.REQUEST_TIMEOUT)
             resp.raise_for_status()
-            data = resp.json()
         except requests.exceptions.RequestException as e:
             raise ApiRequestError(f"CoinGecko request failed: {e}")
 
@@ -71,12 +102,34 @@ class CoinGeckoClient(BaseApiClient):
 
 
 class ExchangeRateApiClient(BaseApiClient):
+    """
+    API-клиент для ExchangeRate-API.
+
+    Требует наличия API-ключа в конфигурации.
+    """
+
     def __init__(self, config: ParserConfig):
+        """
+        Args:
+            config (ParserConfig): Конфигурация с параметрами API и валют.
+
+        Raises:
+            ValueError: Если ключ EXCHANGERATE_API_KEY не указан.
+        """
         self.config = config
         if not config.EXCHANGERATE_API_KEY:
             raise ValueError("EXCHANGERATE_API_KEY not set in environment")
 
-    def fetch_rates(self) -> Dict[str, float]:
+    def fetch_rates(self) -> Dict[str, dict]:
+        """
+        Получить актуальные курсы фиатных валют с ExchangeRate-API.
+
+        Returns:
+            dict: Словарь с курсами валют в формате BaseApiClient.
+
+        Raises:
+            ApiRequestError: При ошибках HTTP, таймауте или некорректном JSON.
+        """
         url = (
             f"{self.config.EXCHANGERATE_API_URL}/"
             f"{self.config.EXCHANGERATE_API_KEY}/"
@@ -85,7 +138,6 @@ class ExchangeRateApiClient(BaseApiClient):
         try:
             resp = requests.get(url, timeout=self.config.REQUEST_TIMEOUT)
             resp.raise_for_status()
-            data = resp.json()
         except requests.exceptions.RequestException as e:
             raise ApiRequestError(f"ExchangeRate-API request failed: {e}")
 
@@ -100,7 +152,6 @@ class ExchangeRateApiClient(BaseApiClient):
             data = resp.json()
         except ValueError:
             raise ApiRequestError("ExchangeRate-API: invalid JSON response")
-
 
         if data.get("result") != "success":
             raise ApiRequestError(
