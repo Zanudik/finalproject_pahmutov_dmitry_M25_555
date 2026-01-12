@@ -116,3 +116,5 @@ export EXCHANGERATE_API_KEY="ВАШ_КЛЮЧ"
 [![Asciinema demo](https://asciinema.org/a/NbE14M7S82PTGA7O.svg)](https://asciinema.org/a/NbE14M7S82PTGA7O)
 
 ## Сценарий 2: Обновление и просмотр курсов
+[![Asciinema demo](https://asciinema.org/a/g6rnX0esDBDs1DOE.svg)](https://asciinema.org/a/g6rnX0esDBDs1DOE)
+
