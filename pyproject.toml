@@ -1,0 +1,39 @@
+[project]
+name = "finalproject_pahmutov_dmitry_M25_555"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Dmitry_Pahmutov",email = "dmitryaric@mail.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "prettytable (>=3.17.0,<4.0.0)",
+    "requests (>=2.32.5,<3.0.0)"
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [
+    { include = "valutatrade_hub" }
+]
+
+[tool.poetry.scripts]
+valutatrade = "valutatrade_hub.cli.interface:main_cli"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.14.11,<0.15.0)"
+]
+
+[tool.ruff]
+line-length = 92
+target-version = "py311"
+exclude = [".venv", "dist", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = []

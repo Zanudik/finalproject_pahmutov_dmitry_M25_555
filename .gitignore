@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+poetry.lock
+
+data/*.json
+
+.vscode/
+.idea/
+
+.DS_Store
