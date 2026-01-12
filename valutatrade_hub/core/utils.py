@@ -21,7 +21,7 @@ def load_json(path: Path):
         with open(path, "r", encoding="utf-8") as f:
             content = f.read().strip()
             if not content:
-                return None  
+                return None
             return json.loads(content)
     except json.JSONDecodeError:
         raise ValueError(f"Файл {path.name} пуст или содержит некорректный JSON")

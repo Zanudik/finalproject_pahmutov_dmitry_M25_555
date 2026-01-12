@@ -11,7 +11,19 @@ from .config import ParserConfig
 
 class BaseApiClient(ABC):
     @abstractmethod
-    def fetch_rates(self) -> Dict[str, float]:
+    def fetch_rates(self) -> Dict[str, dict]:
+        """
+        Возвращает словарь вида:
+        {
+            "BTC_USD": {
+                "rate": 90598,
+                "timestamp": "...",
+                "source": "...",
+                "meta": {...}
+            },
+            ...
+        }
+        """
         pass
 
 
@@ -30,6 +42,18 @@ class CoinGeckoClient(BaseApiClient):
             data = resp.json()
         except requests.exceptions.RequestException as e:
             raise ApiRequestError(f"CoinGecko request failed: {e}")
+
+        if resp.status_code == 401:
+            raise ApiRequestError("CoinGecko: Unauthorized (401)")
+        elif resp.status_code == 429:
+            raise ApiRequestError("CoinGecko: Too Many Requests (429)")
+        elif resp.status_code >= 400:
+            raise ApiRequestError(f"CoinGecko: HTTP {resp.status_code}")
+
+        try:
+            data = resp.json()
+        except ValueError:
+            raise ApiRequestError("CoinGecko: invalid JSON response")
 
         result = {}
         timestamp = datetime.utcnow().isoformat() + "Z"
@@ -64,6 +88,19 @@ class ExchangeRateApiClient(BaseApiClient):
             data = resp.json()
         except requests.exceptions.RequestException as e:
             raise ApiRequestError(f"ExchangeRate-API request failed: {e}")
+
+        if resp.status_code == 401:
+            raise ApiRequestError("ExchangeRate-API: Unauthorized (401)")
+        elif resp.status_code == 429:
+            raise ApiRequestError("ExchangeRate-API: Too Many Requests (429)")
+        elif resp.status_code >= 400:
+            raise ApiRequestError(f"ExchangeRate-API: HTTP {resp.status_code}")
+
+        try:
+            data = resp.json()
+        except ValueError:
+            raise ApiRequestError("ExchangeRate-API: invalid JSON response")
+
 
         if data.get("result") != "success":
             raise ApiRequestError(
